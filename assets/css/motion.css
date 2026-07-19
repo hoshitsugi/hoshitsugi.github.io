@@ -1,0 +1,168 @@
+/*
+  Markup-driven motion hooks:
+  data-reveal: enter when visible
+  data-split="words|chars": stagger text units
+  data-progress="name": receive a 0–1 --progress value
+  data-magnetic: apply restrained pointer attraction on fine-pointer devices
+*/
+
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+  transition:
+    opacity 850ms var(--ease-out),
+    transform 850ms var(--ease-out);
+  will-change: transform, opacity;
+}
+
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  will-change: auto;
+}
+
+.split-unit {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
+.split-unit__inner {
+  display: inline-block;
+  transform: translate3d(0, 112%, 0) rotate(1.5deg);
+  opacity: 0;
+  transition:
+    transform 980ms var(--ease-out),
+    opacity 700ms var(--ease-out);
+  transition-delay: calc(var(--split-index) * 45ms);
+  will-change: transform, opacity;
+}
+
+[data-split].is-visible .split-unit__inner {
+  transform: translate3d(0, 0, 0) rotate(0deg);
+  opacity: 1;
+  will-change: auto;
+}
+
+[data-magnetic] {
+  --magnetic-x: 0px;
+  --magnetic-y: 0px;
+  transform: translate3d(var(--magnetic-x), var(--magnetic-y), 0);
+  transition: transform 450ms var(--ease-out);
+  will-change: transform;
+}
+
+[data-magnetic].is-magnetic {
+  transition-duration: 90ms;
+}
+
+.cursor {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 80;
+  display: none;
+  pointer-events: none;
+}
+
+.cursor__dot,
+.cursor__ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  transform: translate3d(-50%, -50%, 0);
+}
+
+.cursor__dot {
+  width: 4px;
+  height: 4px;
+  background: var(--paper);
+}
+
+.cursor__ring {
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(241, 240, 233, 0.65);
+  transition: width 250ms var(--ease-out), height 250ms var(--ease-out), border-color 250ms ease;
+}
+
+.cursor.is-active .cursor__ring {
+  width: 62px;
+  height: 62px;
+  border-color: var(--accent);
+}
+
+.has-custom-cursor,
+.has-custom-cursor a,
+.has-custom-cursor button {
+  cursor: none;
+}
+
+.has-custom-cursor .cursor {
+  display: block;
+}
+
+.is-loading [data-split] {
+  visibility: hidden;
+}
+
+@keyframes scan-line {
+  0%, 15% { transform: translateX(-100%); }
+  60%, 100% { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+
+  [data-reveal],
+  .split-unit__inner,
+  [data-magnetic] {
+    opacity: 1 !important;
+    transform: none !important;
+    will-change: auto !important;
+  }
+
+  .cursor {
+    display: none !important;
+  }
+}
+
+.reduced-motion *,
+.reduced-motion *::before,
+.reduced-motion *::after {
+  scroll-behavior: auto !important;
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
+.reduced-motion [data-reveal],
+.reduced-motion .split-unit__inner,
+.reduced-motion [data-magnetic] {
+  opacity: 1 !important;
+  transform: none !important;
+  will-change: auto !important;
+}
+
+.reduced-motion .cursor {
+  display: none !important;
+}
+
+@media (pointer: coarse), (max-width: 760px) {
+  .cursor {
+    display: none !important;
+  }
+
+  [data-magnetic] {
+    transform: none !important;
+    will-change: auto;
+  }
+}
