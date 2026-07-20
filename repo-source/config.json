@@ -1,0 +1,80 @@
+{
+  "repository": {
+    "origin": "Hoshitsugi",
+    "label": "Hoshitsugi",
+    "suite": "stable",
+    "codename": "stable",
+    "version": "1.0",
+    "architectures": [
+      "iphoneos-arm64"
+    ],
+    "description": "Packages published by Hoshitsugi.",
+    "baseUrl": "https://hoshitsugi.github.io/repo",
+    "homepage": "https://hoshitsugi.github.io/",
+    "icons": {
+      "CydiaIcon.png": "assets/CydiaIcon.png",
+      "CydiaIcon@2x.png": "assets/CydiaIcon@2x.png",
+      "CydiaIcon@3x.png": "assets/CydiaIcon@3x.png"
+    }
+  },
+  "packages": [
+    {
+      "id": "org.hoshitsugi.iosnfcfcardemulation",
+      "releaseRepository": "hoshitsugi/iOSNFCFCardEmulation",
+      "title": "iOS NFC-F Card Emulation",
+      "summary": "Provides the rootless backend used to emulate an NFC-F Type 3 Tag on a jailbroken iPhone. It has no user interface or card-reading code.",
+      "accentColor": "#35CFE3",
+      "projectUrl": "https://hoshitsugi.github.io/projects/ios-nfcf/",
+      "sourceUrl": "https://github.com/hoshitsugi/iOSNFCFCardEmulation",
+      "license": "Apache-2.0",
+      "compatibility": [
+        {
+          "title": "Tested device",
+          "text": "iPhone 8 (iPhone10,1)"
+        },
+        {
+          "title": "Tested iOS",
+          "text": "16.0.2 (20A380)"
+        },
+        {
+          "title": "Jailbreak",
+          "text": "rootless"
+        },
+        {
+          "title": "Requires",
+          "text": "ElleKit 1.1.3 or later"
+        }
+      ],
+      "compatibilityNote": "Other devices and iOS versions have not been tested and are not guaranteed to work."
+    },
+    {
+      "id": "org.hoshitsugi.iosdegakuseisyo",
+      "releaseRepository": "hoshitsugi/IOSDeGakuseisyo",
+      "title": "IOSDeGakuseisyo",
+      "summary": "Reads unencrypted data from a permitted NFC-F student ID card and uses iOS NFC-F Card Emulation to present the saved profile.",
+      "accentColor": "#39BCEB",
+      "projectUrl": "https://hoshitsugi.github.io/projects/ios-nfcf/",
+      "sourceUrl": "https://github.com/hoshitsugi/IOSDeGakuseisyo",
+      "license": "Apache-2.0",
+      "compatibility": [
+        {
+          "title": "Tested device",
+          "text": "iPhone 8 (iPhone10,1)"
+        },
+        {
+          "title": "Tested iOS",
+          "text": "16.0.2 (20A380)"
+        },
+        {
+          "title": "Jailbreak",
+          "text": "rootless"
+        },
+        {
+          "title": "Requires",
+          "text": "iOS NFC-F Card Emulation 0.1.0 or later"
+        }
+      ],
+      "compatibilityNote": "Other devices and iOS versions have not been tested and are not guaranteed to work. Only unencrypted data available through Core NFC is read."
+    }
+  ]
+}

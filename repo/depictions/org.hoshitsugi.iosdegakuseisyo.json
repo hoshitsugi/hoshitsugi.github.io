@@ -1,0 +1,124 @@
+{
+  "minVersion": "0.4",
+  "class": "DepictionTabView",
+  "tintColor": "#39BCEB",
+  "tabs": [
+    {
+      "class": "DepictionStackView",
+      "tabname": "Details",
+      "views": [
+        {
+          "class": "DepictionImageView",
+          "URL": "https://hoshitsugi.github.io/repo/assets/packages/org.hoshitsugi.iosdegakuseisyo.png",
+          "width": 96,
+          "height": 96,
+          "cornerRadius": 22,
+          "alignment": 1,
+          "xPadding": 8
+        },
+        {
+          "class": "DepictionHeaderView",
+          "title": "IOSDeGakuseisyo",
+          "alignment": 1,
+          "useBoldText": true
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "Reads unencrypted data from a permitted NFC-F student ID card and uses iOS NFC-F Card Emulation to present the saved profile."
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "Package",
+          "useBoldText": true
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Version",
+          "text": "0.1.0"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Architecture",
+          "text": "iphoneos-arm64"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "License",
+          "text": "Apache-2.0"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Released",
+          "text": "2026-07-20"
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "Compatibility",
+          "useBoldText": true
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Tested device",
+          "text": "iPhone 8 (iPhone10,1)"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Tested iOS",
+          "text": "16.0.2 (20A380)"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Jailbreak",
+          "text": "rootless"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Requires",
+          "text": "iOS NFC-F Card Emulation 0.1.0 or later"
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "Other devices and iOS versions have not been tested and are not guaranteed to work. Only unencrypted data available through Core NFC is read."
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "Links",
+          "useBoldText": true
+        },
+        {
+          "class": "DepictionTableButtonView",
+          "title": "Project details",
+          "action": "https://hoshitsugi.github.io/projects/ios-nfcf/",
+          "openExternal": 1
+        },
+        {
+          "class": "DepictionTableButtonView",
+          "title": "Source code",
+          "action": "https://github.com/hoshitsugi/IOSDeGakuseisyo",
+          "openExternal": 1
+        },
+        {
+          "class": "DepictionTableButtonView",
+          "title": "Release notes",
+          "action": "https://github.com/hoshitsugi/IOSDeGakuseisyo/releases/tag/v0.1.0",
+          "openExternal": 1
+        }
+      ]
+    },
+    {
+      "class": "DepictionStackView",
+      "tabname": "Changelog",
+      "views": [
+        {
+          "class": "DepictionHeaderView",
+          "title": "Version 0.1.0",
+          "useBoldText": true
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "Initial public release of IOSDeGakuseisyo.\n\nThis release can:\n- Read unencrypted NFC-F Type 3 Tag data from a card the user owns or is permitted to use\n- Store saved cards with a Keychain-backed encryption key\n- Start and stop emulation through iOS NFC-F Card Emulation\n- Import and export JSON backups\n\nRequires iOS NFC-F Card Emulation 0.1.0 or later. Tested on an iPhone 8 running iOS 16.0.2 in a rootless jailbreak environment. Other devices and iOS versions are not guaranteed.\n\nProtected services, authentication data, writes, and mutual authentication are not supported. This project is not affiliated with any school or card issuer.\n\nSHA-256: 4fae17383cba6f77f462e33646ece4608b9cd4b5fac7b9a67322208fc75017b7"
+        }
+      ]
+    }
+  ]
+}

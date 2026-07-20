@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#08090b">
+    <meta name="description" content="An open-source iOS project combining an app and an nfcd backend to provide limited, read-only NFC-F Type 3 Tag emulation on a jailbroken iPhone.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="NFC-F on iOS | Hoshitsugi">
+    <meta property="og:description" content="An open-source iOS project combining an app and an nfcd backend to provide limited, read-only NFC-F Type 3 Tag emulation on a jailbroken iPhone.">
+    <meta property="og:url" content="https://hoshitsugi.github.io/projects/ios-nfcf/">
+    <title>NFC-F on iOS | Hoshitsugi</title>
+    <link rel="canonical" href="https://hoshitsugi.github.io/projects/ios-nfcf/">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/assets/css/base.css">
+    <link rel="stylesheet" href="/assets/css/layout.css">
+    <link rel="stylesheet" href="/assets/css/motion.css">
+    <script type="module" src="/assets/js/main.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>
+
+    <div class="scene" aria-hidden="true">
+      <canvas id="signal-canvas"></canvas>
+      <div class="scene__fallback">
+        <div class="scene__fallback-device">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div class="scene__fallback-card"></div>
+        <div class="scene__fallback-reader"><span></span></div>
+      </div>
+      <div class="scene__shade"></div>
+      <div class="scene__hud">
+        <div class="scene__bracket scene__bracket--top"></div>
+        <div class="scene__bracket scene__bracket--bottom"></div>
+        <p class="scene__readout">
+          <span><b data-scene-index>00</b> / 06</span>
+          <strong data-scene-readout>PROJECT 001 / NFC-F ON IOS</strong>
+        </p>
+        <p class="scene__telemetry">
+          <span>13.56 MHz</span>
+          <span>NFC-F TYPE 3 TAG</span>
+          <span>DEVICE HOST</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="cursor" aria-hidden="true">
+      <span class="cursor__dot"></span>
+      <span class="cursor__ring"></span>
+    </div>
+
+    <header class="site-header" data-header>
+      <a class="brand" href="/" data-language-home aria-label="Hoshitsugi home" data-i18n-aria-label="a11y.home" data-magnetic>
+        <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="7" cy="16" r="2.2"></circle>
+          <circle cx="25" cy="16" r="2.2"></circle>
+          <path d="M9.5 16h13M16 9.5v13"></path>
+          <circle cx="16" cy="16" r="6.5"></circle>
+        </svg>
+        <span>Hoshitsugi</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary navigation" data-i18n-aria-label="a11y.primaryNav">
+        <a href="#project" data-i18n="nav.project" data-magnetic>Overview</a>
+        <a href="#tested" data-i18n="nav.tested" data-magnetic>Verified setup</a>
+        <a href="#limits" data-i18n="nav.limits" data-magnetic>Limits</a>
+        <a href="https://github.com/hoshitsugi" data-i18n="nav.github" data-magnetic aria-label="GitHub">GitHub</a>
+      </nav>
+
+      <button class="language-switch" type="button" data-language-switch aria-label="日本語に切り替える (JP)" disabled>
+        <span aria-hidden="true" data-language-label>JP</span>
+      </button>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="hero" id="top" data-progress="hero" data-scene-stage="hero">
+        <div class="hero__copy">
+          <p class="eyebrow" data-i18n="hero.kicker" data-reveal>HOSHITSUGI / PROJECT 001</p>
+          <h1 data-i18n="hero.title" data-split="words">NFC-F on iOS.</h1>
+          <p class="hero__lead" data-i18n="hero.lead" data-reveal>
+            An open-source implementation that combines an iOS app with a backend inside nfcd to provide limited, read-only NFC-F Type 3 Tag emulation on a jailbroken iPhone.
+          </p>
+          <div class="hero__actions" data-reveal>
+            <a class="button button--solid" href="#project" data-magnetic>
+              <span data-i18n="hero.primary">See how it works</span>
+              <span class="button__arrow" aria-hidden="true">↘</span>
+            </a>
+            <a class="text-link" href="#tested" data-magnetic>
+              <span data-i18n="hero.secondary">See the verified setup</span>
+              <span aria-hidden="true">↓</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="hero__status" data-reveal>
+          <span data-i18n="hero.project.label">CAPABILITY</span>
+          <strong data-i18n="hero.project.value">NFC-F Type 3 Tag emulation</strong>
+        </div>
+
+        <p class="scroll-note" data-reveal>
+          <span class="scroll-note__line" aria-hidden="true"></span>
+          <span data-i18n="hero.scroll">SCROLL TO EXPLORE</span>
+        </p>
+      </section>
+
+      <section class="handoff section" id="project" data-progress="handoff" data-scene-stage="handoff">
+        <div class="handoff__sticky">
+          <div class="section-heading">
+            <p class="eyebrow" data-i18n="signal.kicker" data-reveal>01 / OVERVIEW</p>
+            <h2 data-i18n="signal.title" data-split="words">Make a jailbroken iPhone respond as an NFC-F Type 3 Tag.</h2>
+            <p data-i18n="signal.body" data-reveal>
+              Core NFC can read supported NFC-F cards, but public iOS APIs do not let third-party apps emulate arbitrary NFC-F cards. This project combines an app that reads and stores cards with a rootless backend running inside nfcd to provide NFC-F Type 3 Tag emulation.
+            </p>
+          </div>
+
+          <div class="signal-map" data-reveal>
+            <div class="signal-map__track" aria-hidden="true"><span></span></div>
+            <ol class="signal-map__nodes">
+              <li><span>01</span><strong data-i18n="pipe.card">Permitted card</strong></li>
+              <li><span>02</span><strong data-i18n="pipe.core">Read with Core NFC</strong></li>
+              <li><span>03</span><strong data-i18n="pipe.app">Save card in app</strong></li>
+              <li><span>04</span><strong data-i18n="pipe.profile">Build profile</strong></li>
+              <li><span>05</span><strong data-i18n="pipe.control">Start / stop</strong></li>
+              <li><span>06</span><strong data-i18n="pipe.backend">Backend in nfcd</strong></li>
+              <li><span>07</span><strong data-i18n="pipe.reader">Respond to reader</strong></li>
+            </ol>
+          </div>
+
+          <div class="signal-notes">
+            <article data-reveal>
+              <span data-i18n="signal.read.label">INPUT</span>
+              <p data-i18n="signal.read.body">Unencrypted NFC-F Type 3 Tag blocks available through Core NFC</p>
+            </article>
+            <article data-reveal>
+              <span data-i18n="signal.handoff.label">HANDOFF</span>
+              <p data-i18n="signal.handoff.body">The app encodes identifiers and 1–4 blocks as a 99-byte profile record</p>
+            </article>
+            <article data-reveal>
+              <span data-i18n="signal.present.label">OUTPUT</span>
+              <p data-i18n="signal.present.body">The backend responds to Request Response and Read Without Encryption</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="projects section" id="projects" aria-labelledby="projects-title" data-scene-stage="projects">
+        <div class="projects__intro">
+          <p class="eyebrow" data-i18n="projects.kicker" data-reveal>02 / SYSTEM</p>
+          <h2 id="projects-title" data-i18n="projects.title" data-split="words">The system consists of an app and a backend.</h2>
+        </div>
+
+        <article class="project project--backend" data-reveal>
+          <div class="project__index" aria-hidden="true">A</div>
+          <div class="project__main">
+            <p class="eyebrow" data-i18n="backend.kicker">BACKEND / nfcd</p>
+            <h3 aria-label="iOSNFCFCardEmulation"><span>iOSNFCF</span><span>CardEmulation</span></h3>
+            <p class="project__summary" data-i18n="backend.summary">
+              iOSNFCFCardEmulation is the backend that responds to NFC-F readers. It runs inside nfcd and provides limited, read-only NFC-F Type 3 Tag emulation. It does not read cards or include a user interface.
+            </p>
+            <a class="repo-link" href="https://github.com/hoshitsugi/iOSNFCFCardEmulation" data-magnetic>
+              <span data-i18n="project.source">View repository</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+          <dl class="fact-grid">
+            <div><dt data-i18n="fact.runtime">Runtime</dt><dd>nfcd</dd></div>
+            <div><dt data-i18n="fact.interface">Interface</dt><dd>iosnfcfctl</dd></div>
+            <div><dt data-i18n="fact.mode">Mode</dt><dd data-i18n="backend.mode">Read-only</dd></div>
+            <div><dt data-i18n="fact.profile">Profile record</dt><dd data-i18n="fact.profileSize">99 bytes</dd></div>
+          </dl>
+        </article>
+
+        <article class="project project--app" data-reveal>
+          <div class="project__index" aria-hidden="true">B</div>
+          <div class="project__main">
+            <p class="eyebrow" data-i18n="app.kicker">APP / Core NFC</p>
+            <h3 aria-label="IOSDeGakuseisyo"><span>IOSDe</span><span>Gakuseisyo</span></h3>
+            <p class="project__summary" data-i18n="app.summary">
+              IOSDeGakuseisyo is the student ID app for this system. It reads unencrypted blocks from a card you own or are permitted to use, saves the card, and tells the backend when to start or stop emulation.
+            </p>
+            <a class="repo-link" href="https://github.com/hoshitsugi/IOSDeGakuseisyo" data-magnetic>
+              <span data-i18n="project.source">View repository</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+          <dl class="fact-grid">
+            <div><dt data-i18n="fact.reader">Reader</dt><dd>Core NFC</dd></div>
+            <div><dt data-i18n="fact.storage">Storage</dt><dd data-i18n="app.storage">Keychain-backed encryption</dd></div>
+            <div><dt data-i18n="fact.blocks">Blocks</dt><dd>1–4</dd></div>
+            <div><dt data-i18n="fact.export">Backup</dt><dd data-i18n="app.export">Unencrypted JSON</dd></div>
+          </dl>
+        </article>
+      </section>
+
+      <section class="tested section" id="tested" aria-labelledby="tested-title" data-scene-stage="tested">
+        <div class="tested__heading">
+          <p class="eyebrow" data-i18n="tested.kicker" data-reveal>03 / VERIFIED SETUP</p>
+          <h2 id="tested-title" data-i18n="tested.title" data-split="words">Verified with one physical-device setup.</h2>
+          <p data-i18n="tested.body" data-reveal>
+            The full path, from reading a card in the app to answering an NFC-F reader, has been confirmed with the following setup.
+          </p>
+        </div>
+
+        <dl class="environment" data-reveal>
+          <div><dt data-i18n="tested.device">Device</dt><dd>iPhone 8 <span>iPhone10,1</span></dd></div>
+          <div><dt>iOS</dt><dd>16.0.2 <span>20A380</span></dd></div>
+          <div><dt data-i18n="tested.jailbreak">Jailbreak</dt><dd>rootless</dd></div>
+          <div><dt data-i18n="tested.dependency">Required package</dt><dd>ElleKit ≥ 1.1.3</dd></div>
+          <div><dt data-i18n="tested.card">Card</dt><dd>System Code: FE00 / Service Code: 1A8B <span data-i18n="tested.blocks">blocks 0–3</span></dd></div>
+        </dl>
+
+        <p class="tested__caveat" data-i18n="tested.caveat" data-reveal>
+          Other setups are untested. The code does not restrict the device model or iOS version, but operation is not guaranteed.
+        </p>
+      </section>
+
+      <section class="setup section" id="setup" aria-labelledby="setup-title" data-scene-stage="setup">
+        <div class="section-heading">
+          <p class="eyebrow" data-i18n="setup.kicker" data-reveal>04 / INSTALLATION</p>
+          <h2 id="setup-title" data-i18n="setup.title" data-split="words">A rootless jailbreak is required.</h2>
+          <p data-i18n="setup.body" data-reveal>This system cannot run as a standard iOS app alone. Add the Hoshitsugi repository to Sileo, then install the backend and app in that order.</p>
+          <div class="setup__source" data-reveal>
+            <a class="button button--solid" href="sileo://source/https://hoshitsugi.github.io/repo/" data-magnetic>
+              <span data-i18n="setup.source.action">Add to Sileo</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+            <code>https://hoshitsugi.github.io/repo/</code>
+          </div>
+        </div>
+
+        <ol class="steps">
+          <li data-reveal>
+            <span>01</span>
+            <div><h3 data-i18n="setup.step1.title">Prepare the device</h3><p data-i18n="setup.step1.body">Use a rootless jailbreak and install ElleKit 1.1.3 or later.</p></div>
+          </li>
+          <li data-reveal>
+            <span>02</span>
+            <div><h3 data-i18n="setup.step2.title">Add the repository</h3><p data-i18n="setup.step2.body">Open the link above or enter the repository URL in Sileo.</p></div>
+          </li>
+          <li data-reveal>
+            <span>03</span>
+            <div><h3 data-i18n="setup.step3.title">Install both packages</h3><p data-i18n="setup.step3.body">Install iOS NFC-F Card Emulation first, then install IOSDeGakuseisyo.</p></div>
+          </li>
+          <li data-reveal>
+            <span>04</span>
+            <div><h3 data-i18n="setup.step4.title">Start emulation</h3><p data-i18n="setup.step4.body">Read a card you own or are permitted to use, select the saved card, and start emulation.</p></div>
+          </li>
+        </ol>
+
+        <aside class="setup__note" data-reveal>
+          <span data-i18n="setup.note.label">WHY JAILBREAK</span>
+          <p data-i18n="setup.note.body">Public iOS APIs do not allow arbitrary NFC-F card emulation. The backend injects into nfcd and changes NFC routing, which cannot be done by a standard App Store or AltStore app alone.</p>
+        </aside>
+      </section>
+
+      <section class="limits section" id="limits" aria-labelledby="limits-title" data-scene-stage="limits">
+        <div class="limits__heading">
+          <p class="eyebrow" data-i18n="limits.kicker" data-reveal>05 / CURRENT LIMITS</p>
+          <h2 id="limits-title" data-i18n="limits.title" data-split="words">Currently limited to read-only emulation.</h2>
+        </div>
+
+        <div class="limits__list">
+          <article data-reveal>
+            <span>01</span>
+            <h3 data-i18n="limits.supported.title">Supported</h3>
+            <p data-i18n="limits.supported.body">Request Response, Read Without Encryption, one service, and one to four data blocks.</p>
+          </article>
+          <article data-reveal>
+            <span>02</span>
+            <h3 data-i18n="limits.missing.title">Not supported</h3>
+            <p data-i18n="limits.missing.body">Writes, multiple services, encrypted services, and mutual authentication.</p>
+          </article>
+          <article data-reveal>
+            <span>03</span>
+            <h3 data-i18n="limits.data.title">Stored data</h3>
+            <p data-i18n="limits.data.body">On-device card data uses a Keychain-backed key. Exported JSON backups are not encrypted.</p>
+          </article>
+          <article data-reveal>
+            <span>04</span>
+            <h3 data-i18n="limits.profile.title">Not a complete card copy</h3>
+            <p data-i18n="limits.profile.body">Only unencrypted data available through Core NFC is used. Protected services and authentication data are neither copied nor emulated.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="closing section" aria-labelledby="closing-title" data-scene-stage="closing">
+        <p class="eyebrow" data-i18n="closing.kicker" data-reveal>SOURCE / APACHE-2.0</p>
+        <h2 id="closing-title" data-i18n="closing.title" data-split="words">Build it yourself.</h2>
+        <p data-i18n="closing.body" data-reveal>Source code for the app and backend is public. Each repository documents its requirements, build commands, protocol details, and verified setup.</p>
+        <div class="closing__actions" data-reveal>
+          <a class="button button--solid" href="https://github.com/hoshitsugi/iOSNFCFCardEmulation" data-magnetic>
+            <span>iOSNFCFCardEmulation</span><span aria-hidden="true">↗</span>
+          </a>
+          <a class="button button--outline" href="https://github.com/hoshitsugi/IOSDeGakuseisyo" data-magnetic>
+            <span>IOSDeGakuseisyo</span><span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand" href="/" data-language-home data-magnetic>
+        <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="7" cy="16" r="2.2"></circle>
+          <circle cx="25" cy="16" r="2.2"></circle>
+          <path d="M9.5 16h13M16 9.5v13"></path>
+          <circle cx="16" cy="16" r="6.5"></circle>
+        </svg>
+        <span>Hoshitsugi</span>
+      </a>
+      <p data-i18n="footer.note">Not affiliated with Apple, any school, or any card issuer.</p>
+      <p>© 2026 Hoshitsugi</p>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - name: Check Python syntax
+        run: python3 -m py_compile scripts/*.py
+      - name: Check website
+        run: node scripts/check-site.mjs
+      - name: Test repository builder
+        run: python3 scripts/test-apt-repository.py
+      - name: Verify published repository
+        run: python3 scripts/verify-apt-repository.py --config repo-source/config.json --repo repo

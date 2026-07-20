@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#07090d">
+    <meta name="description" content="APT repository for packages published by Hoshitsugi.">
+    <title>Hoshitsugi Repository</title>
+    <link rel="icon" href="CydiaIcon.png" type="image/png">
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #07090d;
+        color: #f2f1eb;
+      }
+      * { box-sizing: border-box; }
+      body {
+        min-height: 100vh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        padding: 32px;
+        background:
+          radial-gradient(circle at 50% 28%, rgba(217, 197, 127, .12), transparent 34rem),
+          #07090d;
+      }
+      main { width: min(100%, 580px); }
+      img { width: 96px; height: 96px; border-radius: 22px; }
+      p { color: #b7b7b1; font-size: 17px; line-height: 1.65; }
+      h1 { margin: 24px 0 8px; font-size: clamp(38px, 9vw, 64px); letter-spacing: -.05em; }
+      code {
+        display: block;
+        margin: 26px 0;
+        padding: 15px 17px;
+        overflow-wrap: anywhere;
+        border: 1px solid #2b2c2f;
+        border-radius: 8px;
+        background: #0d0f13;
+        color: #d9c57f;
+        font: 14px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+      }
+      nav { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+      a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 46px;
+        padding: 0 18px;
+        border: 1px solid #343538;
+        border-radius: 999px;
+        color: #f2f1eb;
+        text-decoration: none;
+      }
+      a:first-child { border-color: #d9c57f; background: #d9c57f; color: #090a0d; }
+      a:focus-visible { outline: 2px solid #f2f1eb; outline-offset: 3px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="CydiaIcon@3x.png" alt="">
+      <h1>Hoshitsugi</h1>
+      <p>APT repository for Hoshitsugi jailbreak packages.</p>
+      <code>{{SOURCE_URL}}</code>
+      <nav aria-label="Repository links">
+        <a href="sileo://source/{{SOURCE_URL}}">Add to Sileo</a>
+        <a href="/projects/ios-nfcf/">Project details</a>
+        <a href="https://github.com/hoshitsugi">GitHub</a>
+      </nav>
+    </main>
+  </body>
+</html>

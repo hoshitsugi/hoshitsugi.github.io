@@ -361,9 +361,15 @@ html[lang="ja"] .hero h1 {
 
 .tested__caveat {
   grid-column: 2;
-  padding-left: 24px;
+  padding: 16px 24px;
   border-left: 1px solid var(--accent);
-  color: var(--paper-dim);
+  background: linear-gradient(
+    90deg,
+    rgb(5 6 8 / 86%),
+    rgb(5 6 8 / 58%) 76%,
+    transparent
+  );
+  color: var(--paper);
   font-size: 14px;
 }
 
@@ -372,6 +378,19 @@ html[lang="ja"] .hero h1 {
   display: grid;
   grid-template-columns: minmax(360px, 0.8fr) minmax(440px, 1.2fr);
   gap: 7vw;
+}
+
+.setup__source {
+  margin-top: 34px;
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+}
+
+.setup__source code {
+  color: var(--paper-dim);
+  font: 500 11px/1.6 var(--mono);
+  overflow-wrap: anywhere;
 }
 
 .steps {
@@ -472,30 +491,6 @@ html[lang="ja"] .hero h1 {
   overflow: hidden;
 }
 
-.closing__signal {
-  position: absolute;
-  top: 50%;
-  right: -8vw;
-  width: min(52vw, 760px);
-  aspect-ratio: 1;
-  transform: translateY(-50%);
-  border: 1px solid var(--line);
-  border-radius: 50%;
-}
-
-.closing__signal::before,
-.closing__signal::after,
-.closing__signal span {
-  position: absolute;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  content: "";
-}
-
-.closing__signal::before { inset: 16%; }
-.closing__signal::after { inset: 32%; }
-.closing__signal span { inset: 47%; background: var(--accent); }
-
 .closing h2 {
   position: relative;
   max-width: 10ch;
@@ -517,6 +512,10 @@ html[lang="ja"] .hero h1 {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
+}
+
+.closing__actions .button {
+  text-transform: none;
 }
 
 @media (max-width: 1050px) {
@@ -706,11 +705,6 @@ html[lang="ja"] .hero h1 {
     grid-column: 2;
   }
 
-  .closing__signal {
-    top: 28%;
-    right: -35vw;
-    width: 100vw;
-  }
 }
 
 @media (max-width: 480px) {

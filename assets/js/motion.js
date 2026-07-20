@@ -160,6 +160,7 @@ function initMagneticTargets() {
     let frame = 0;
     let nextX = 0;
     let nextY = 0;
+    let bounds = null;
 
     const write = () => {
       frame = 0;
@@ -167,11 +168,16 @@ function initMagneticTargets() {
       target.style.setProperty("--magnetic-y", `${nextY.toFixed(2)}px`);
     };
 
+    target.addEventListener("pointerenter", () => {
+      if (reducedMotion.matches || !finePointer.matches) return;
+      bounds = target.getBoundingClientRect();
+    });
+
     target.addEventListener("pointermove", (event) => {
       if (reducedMotion.matches || !finePointer.matches) return;
-      const rect = target.getBoundingClientRect();
-      nextX = (event.clientX - rect.left - rect.width / 2) * 0.16;
-      nextY = (event.clientY - rect.top - rect.height / 2) * 0.16;
+      const rect = bounds ?? target.getBoundingClientRect();
+      nextX = (event.clientX - rect.left - rect.width / 2) * 0.08;
+      nextY = (event.clientY - rect.top - rect.height / 2) * 0.08;
       target.classList.add("is-magnetic");
       if (!frame) frame = requestAnimationFrame(write);
     });
@@ -179,6 +185,7 @@ function initMagneticTargets() {
     target.addEventListener("pointerleave", () => {
       nextX = 0;
       nextY = 0;
+      bounds = null;
       target.classList.remove("is-magnetic");
       if (!frame) frame = requestAnimationFrame(write);
     });
@@ -188,6 +195,7 @@ function initMagneticTargets() {
       frame = 0;
       nextX = 0;
       nextY = 0;
+      bounds = null;
       target.classList.remove("is-magnetic");
       target.style.setProperty("--magnetic-x", "0px");
       target.style.setProperty("--magnetic-y", "0px");
@@ -201,7 +209,9 @@ function initMagneticTargets() {
 
 function initCursor() {
   const cursor = document.querySelector(".cursor");
-  if (!cursor) return;
+  const dot = cursor?.querySelector(".cursor__dot");
+  const ring = cursor?.querySelector(".cursor__ring");
+  if (!cursor || !dot || !ring) return;
 
   let targetX = window.innerWidth / 2;
   let targetY = window.innerHeight / 2;
@@ -209,10 +219,28 @@ function initCursor() {
   let currentY = targetY;
   let animationFrame = 0;
   let running = false;
+  let hasPosition = false;
+
+  const place = (element, x, y) => {
+    element.style.transform = `translate3d(${x}px, ${y}px, 0) translate3d(-50%, -50%, 0)`;
+  };
 
   window.addEventListener("pointermove", (event) => {
     targetX = event.clientX;
     targetY = event.clientY;
+    place(dot, targetX, targetY);
+    if (!hasPosition) {
+      currentX = targetX;
+      currentY = targetY;
+      place(ring, currentX, currentY);
+      hasPosition = true;
+      cursor.classList.add("has-position");
+    }
+  }, { passive: true });
+
+  document.documentElement.addEventListener("pointerleave", () => {
+    hasPosition = false;
+    cursor.classList.remove("has-position", "is-active");
   }, { passive: true });
 
   document.querySelectorAll("a, button").forEach((target) => {
@@ -224,9 +252,9 @@ function initCursor() {
 
   const render = () => {
     if (!running) return;
-    currentX += (targetX - currentX) * 0.18;
-    currentY += (targetY - currentY) * 0.18;
-    cursor.style.transform = `translate3d(${currentX}px, ${currentY}px, 0)`;
+    currentX += (targetX - currentX) * 0.46;
+    currentY += (targetY - currentY) * 0.46;
+    place(ring, currentX, currentY);
     animationFrame = requestAnimationFrame(render);
   };
 
@@ -235,6 +263,8 @@ function initCursor() {
     if (animationFrame) cancelAnimationFrame(animationFrame);
     animationFrame = 0;
     cursor.classList.remove("is-active");
+    cursor.classList.remove("has-position");
+    hasPosition = false;
     document.documentElement.classList.remove("has-custom-cursor");
   };
 

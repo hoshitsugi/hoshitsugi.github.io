@@ -16,5 +16,10 @@ if (typeof motionPreference.addEventListener === "function") {
 }
 initI18n();
 initMotion();
-initScene();
 document.documentElement.classList.remove("is-loading");
+
+// Let the translated, split text complete one layout pass before the scene
+// measures section anchors. The WebGL layer fades in over the CSS fallback.
+requestAnimationFrame(() => {
+  requestAnimationFrame(initScene);
+});

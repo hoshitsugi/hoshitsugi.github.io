@@ -1,0 +1,124 @@
+{
+  "minVersion": "0.4",
+  "class": "DepictionTabView",
+  "tintColor": "#35CFE3",
+  "tabs": [
+    {
+      "class": "DepictionStackView",
+      "tabname": "Details",
+      "views": [
+        {
+          "class": "DepictionImageView",
+          "URL": "https://hoshitsugi.github.io/repo/assets/packages/org.hoshitsugi.iosnfcfcardemulation.png",
+          "width": 96,
+          "height": 96,
+          "cornerRadius": 22,
+          "alignment": 1,
+          "xPadding": 8
+        },
+        {
+          "class": "DepictionHeaderView",
+          "title": "iOS NFC-F Card Emulation",
+          "alignment": 1,
+          "useBoldText": true
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "Provides the rootless backend used to emulate an NFC-F Type 3 Tag on a jailbroken iPhone. It has no user interface or card-reading code."
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "Package",
+          "useBoldText": true
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Version",
+          "text": "0.1.0"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Architecture",
+          "text": "iphoneos-arm64"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "License",
+          "text": "Apache-2.0"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Released",
+          "text": "2026-07-20"
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "Compatibility",
+          "useBoldText": true
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Tested device",
+          "text": "iPhone 8 (iPhone10,1)"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Tested iOS",
+          "text": "16.0.2 (20A380)"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Jailbreak",
+          "text": "rootless"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Requires",
+          "text": "ElleKit 1.1.3 or later"
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "Other devices and iOS versions have not been tested and are not guaranteed to work."
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "Links",
+          "useBoldText": true
+        },
+        {
+          "class": "DepictionTableButtonView",
+          "title": "Project details",
+          "action": "https://hoshitsugi.github.io/projects/ios-nfcf/",
+          "openExternal": 1
+        },
+        {
+          "class": "DepictionTableButtonView",
+          "title": "Source code",
+          "action": "https://github.com/hoshitsugi/iOSNFCFCardEmulation",
+          "openExternal": 1
+        },
+        {
+          "class": "DepictionTableButtonView",
+          "title": "Release notes",
+          "action": "https://github.com/hoshitsugi/iOSNFCFCardEmulation/releases/tag/v0.1.0",
+          "openExternal": 1
+        }
+      ]
+    },
+    {
+      "class": "DepictionStackView",
+      "tabname": "Changelog",
+      "views": [
+        {
+          "class": "DepictionHeaderView",
+          "title": "Version 0.1.0",
+          "useBoldText": true
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "Initial public release of the rootless NFC-F Type 3 Tag emulation backend.\n\nSupported in this release:\n- Request Response and Read Without Encryption\n- One read-only service with one to four 16-byte blocks\n- Transactional start, stop, recovery, and profile commands through iosnfcfctl\n\nTested on an iPhone 8 running iOS 16.0.2 in a rootless jailbreak environment with ElleKit 1.1.3 or later. Other devices and iOS versions are not guaranteed.\n\nInstall this package before IOSDeGakuseisyo.\n\nSHA-256: 68ab3d72ad9900267b9d69007237c808e1322f50b5dfab29783c3c1f495b7c71"
+        }
+      ]
+    }
+  ]
+}

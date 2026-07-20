@@ -1,0 +1,28 @@
+Origin: Hoshitsugi
+Label: Hoshitsugi
+Suite: stable
+Codename: stable
+Version: 1.0
+Architectures: iphoneos-arm64
+Description: Packages published by Hoshitsugi.
+Date: Mon, 20 Jul 2026 10:12:33 GMT
+MD5Sum:
+ cd8de1407f5e3168a8e116cf5bd8ce4a             2049 Packages
+ 5d90bea19237a05593e06e252784f3f6              984 Packages.bz2
+ fba09d2c3e72eab0c9fb468fb84539aa              875 Packages.gz
+ 23c0bf4bd9f2fb199ce39a42fe6f2b10              928 Packages.xz
+SHA1:
+ d477b5cc29860a2407ccde16ef53e4ec89a83956             2049 Packages
+ 2f4e9f46718bb9aa0e1253bbfed4ee4746798116              984 Packages.bz2
+ eb56cc8dee107f4e989cabf4bf0ce6d1a157a05d              875 Packages.gz
+ 5f6bc2b58afc8dccb212a2bd02d4a60dfddaf27b              928 Packages.xz
+SHA256:
+ 59e4c2a5b4c0c5098b76d5f8f5e080a04ce33ea69d405480958dcc9b8c1adb6c             2049 Packages
+ ae56785407da583260efec44fd50a6e0e0a6faf2c600b5b9525411e891fc6692              984 Packages.bz2
+ 50bd33681a5fe07ffea96d1d83958be5dee43d554524fdb1f7865adba1808207              875 Packages.gz
+ a717369863b9388dda411f37169394960979d2bc56557f28e93920116ad3feec              928 Packages.xz
+SHA512:
+ 8441aa3ef2bc92fdee839638436750bc3ea4ae12025d636c103424994a64748812031adff1a70940130b6088402d325d5656184ff709277d7c52c2f9839dcf65             2049 Packages
+ 629e53877eeb24aff817893bf8ff5c3d6ac50c2fcbafe6e62c1e2300eb1214baf7df0bd3012f3082797c8fc562093df8661064af3bfd9c35493ff5471dfe7192              984 Packages.bz2
+ 045ef75b81ae8d704b56a5e78fd3eda7f28bfabde679647857e87726843ccd0ec7e6e232fe3a996ef36d51926a27701ed32e263021d9a90ba172e967032f6eb6              875 Packages.gz
+ d38d973a4e3be1e1fe3a479c3025af45a027333283fd641c3fd01358a2040021e662e1ecdb30f1e5e3c4bbe94c86cd3d853fc23771b3e9530a6149acbf217648              928 Packages.xz

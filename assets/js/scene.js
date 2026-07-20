@@ -1,54 +1,25 @@
 import * as THREE from "../vendor/three/three.module.min.js";
+import { buildChamber } from "./scene/chamber.js";
+import { buildCard, buildPhone, buildReader } from "./scene/device-models.js";
+import { buildMaterials, clamp, glowTexture } from "./scene/primitives.js";
+import { buildSignal } from "./scene/signal-system.js";
+import { interpolateArray, stageSample, STAGES } from "./scene/timeline.js";
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const mobileViewport = window.matchMedia("(max-width: 760px)");
-
-function seededRandom(seed) {
-  let state = seed >>> 0;
-  return () => {
-    state = (state * 1664525 + 1013904223) >>> 0;
-    return state / 4294967296;
-  };
-}
-
-function makeOrbit(radiusX, radiusY, material, rotation = [0, 0, 0]) {
-  const curve = new THREE.EllipseCurve(0, 0, radiusX, radiusY, 0, Math.PI * 2, false, 0);
-  const geometry = new THREE.BufferGeometry().setFromPoints(curve.getPoints(180));
-  const line = new THREE.LineLoop(geometry, material);
-  line.rotation.set(...rotation);
-  return line;
-}
-
-function makeCore(geometry, accent, dark) {
-  const group = new THREE.Group();
-  const shell = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
-    color: dark,
-    emissive: new THREE.Color(accent).multiplyScalar(0.045),
-    metalness: 0.62,
-    roughness: 0.36
-  }));
-  const edges = new THREE.LineSegments(
-    new THREE.EdgesGeometry(geometry, 18),
-    new THREE.LineBasicMaterial({ color: accent, transparent: true, opacity: 0.62 })
-  );
-  const center = new THREE.Mesh(
-    new THREE.SphereGeometry(0.13, 20, 20),
-    new THREE.MeshBasicMaterial({ color: accent })
-  );
-  group.add(shell, edges, center);
-  return group;
-}
+const finePointer = window.matchMedia("(pointer: fine)");
 
 export function initScene() {
   const canvas = document.querySelector("#signal-canvas");
   if (!canvas) return;
+  const initialScroll = window.scrollY;
 
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({
       canvas,
       antialias: !mobileViewport.matches,
-      alpha: true,
+      alpha: false,
       powerPreference: "high-performance"
     });
   } catch (error) {
@@ -57,141 +28,275 @@ export function initScene() {
     return;
   }
 
-  const accent = 0xd6c591;
-  const paper = 0xf1f0e9;
-  const dark = 0x101115;
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 80);
-  const root = new THREE.Group();
-  const orbitGroup = new THREE.Group();
-  const coreGroup = new THREE.Group();
-  scene.add(root);
-  root.add(orbitGroup, coreGroup);
+  scene.background = new THREE.Color(0x050608);
+  scene.fog = new THREE.FogExp2(0x050608, mobileViewport.matches ? 0.047 : 0.034);
 
-  const orbitMaterial = new THREE.LineBasicMaterial({ color: accent, transparent: true, opacity: 0.24 });
-  orbitGroup.add(
-    makeOrbit(3.45, 1.75, orbitMaterial, [0.6, 0.1, -0.1]),
-    makeOrbit(2.85, 2.85, orbitMaterial, [1.05, 0.2, 0.65]),
-    makeOrbit(4.15, 1.08, orbitMaterial, [-0.35, 0.7, 0.2])
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 70);
+  const rig = new THREE.Group();
+  const materials = buildMaterials();
+  const glow = glowTexture();
+  const phoneParts = buildPhone(materials, glow);
+  const card = buildCard(materials, glow);
+  const readerParts = buildReader(materials, glow);
+  const signal = buildSignal(materials, glow);
+  const chamberParts = buildChamber();
+
+  rig.add(
+    phoneParts.phone,
+    card,
+    readerParts.reader,
+    signal.guide,
+    signal.packets,
+    signal.pulse,
+    signal.field,
+    ...signal.cardWaves,
+    ...signal.readerWaves
   );
+  scene.add(chamberParts.chamber, rig);
 
-  const backend = makeCore(new THREE.IcosahedronGeometry(0.6, 2), accent, dark);
-  const app = makeCore(new THREE.OctahedronGeometry(0.7, 2), accent, dark);
-  coreGroup.add(backend, app);
+  phoneParts.phone.position.set(0, 0, 0);
+  card.position.set(-3.45, 0.72, 0.58);
+  card.rotation.set(-0.08, 0.55, 0.18);
+  readerParts.reader.position.set(3.28, -1.18, 0.14);
+  readerParts.reader.rotation.set(-0.24, 0.15, -0.16);
 
-  const bridgeGeometry = new THREE.BufferGeometry().setFromPoints([
-    new THREE.Vector3(-1.85, 0, 0),
-    new THREE.Vector3(1.85, 0, 0)
-  ]);
-  const bridge = new THREE.Line(bridgeGeometry, new THREE.LineBasicMaterial({
-    color: paper,
-    transparent: true,
-    opacity: 0.48
-  }));
-  const pulse = new THREE.Mesh(
-    new THREE.SphereGeometry(0.075, 18, 18),
-    new THREE.MeshBasicMaterial({ color: paper })
-  );
-  coreGroup.add(bridge, pulse);
-
-  const random = seededRandom(48);
-  const particleCount = mobileViewport.matches ? 220 : 520;
-  const positions = new Float32Array(particleCount * 3);
-  for (let index = 0; index < particleCount; index += 1) {
-    const theta = random() * Math.PI * 2;
-    const radius = 2.4 + random() * 3.8;
-    const flatten = 0.32 + random() * 0.55;
-    positions[index * 3] = Math.cos(theta) * radius;
-    positions[index * 3 + 1] = (random() - 0.5) * radius * flatten;
-    positions[index * 3 + 2] = Math.sin(theta) * radius * 0.65;
+  scene.add(new THREE.HemisphereLight(0xd9e4ec, 0x16100c, 1.25));
+  const keyLight = new THREE.SpotLight(0xf0e5c8, 620, 30, 0.52, 0.72, 1.35);
+  keyLight.position.set(-4.5, 7.5, 9);
+  keyLight.target.position.set(1.2, 0, 0);
+  keyLight.castShadow = !mobileViewport.matches;
+  if (keyLight.castShadow) {
+    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.bias = -0.0002;
   }
-  const particleGeometry = new THREE.BufferGeometry();
-  particleGeometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-  const particles = new THREE.Points(particleGeometry, new THREE.PointsMaterial({
-    color: paper,
-    size: mobileViewport.matches ? 0.022 : 0.018,
-    transparent: true,
-    opacity: 0.34,
-    depthWrite: false
-  }));
-  root.add(particles);
+  scene.add(keyLight, keyLight.target);
 
-  scene.add(new THREE.AmbientLight(0xffffff, 0.72));
-  const keyLight = new THREE.PointLight(accent, 7.5, 18, 2);
-  keyLight.position.set(0, 2.8, 4.5);
-  scene.add(keyLight);
+  const copperLight = new THREE.PointLight(0xd77c36, 95, 15, 1.7);
+  copperLight.position.set(1.2, 0.6, 4.2);
+  const rimLight = new THREE.PointLight(0x6e9cb2, 72, 18, 1.8);
+  rimLight.position.set(5.2, 2.5, -1.8);
+  const floorLight = new THREE.PointLight(0xc2a469, 42, 12, 2);
+  floorLight.position.set(0, -3.1, 2.3);
+  scene.add(copperLight, rimLight, floorLight);
 
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.setClearColor(0x000000, 0);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+  renderer.shadowMap.enabled = !mobileViewport.matches;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.setClearColor(0x050608, 1);
 
-  let targetScroll = 0;
-  let currentScroll = 0;
-  let pointerX = 0;
-  let pointerY = 0;
-  let currentPointerX = 0;
-  let currentPointerY = 0;
+  const readout = document.querySelector("[data-scene-readout]");
+  const indexReadout = document.querySelector("[data-scene-index]");
+  const stageElements = STAGES.map((stage) => (
+    document.querySelector('[data-scene-stage="' + stage.key + '"]')
+  ));
+  const stageAnchors = new Array(STAGES.length).fill(0);
+  const basePosition = new THREE.Vector3();
+  const cameraLocal = new THREE.Vector3();
+  const lookLocal = new THREE.Vector3();
+  const cameraTarget = new THREE.Vector3();
+  const targetRotation = new THREE.Vector3();
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2(2, 2);
+  const currentPointer = new THREE.Vector2();
+
+  let targetScroll = initialScroll;
+  let currentScroll = targetScroll;
+  let currentStage = -1;
   let animationFrame = 0;
   let running = false;
 
-  const resize = () => {
-    const width = window.innerWidth;
-    const height = window.innerHeight;
-    const pixelRatioLimit = mobileViewport.matches ? 1.25 : 1.5;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, pixelRatioLimit));
-    renderer.setSize(width, height, false);
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
-    camera.position.z = mobileViewport.matches ? 9.5 : 8.2;
-    root.position.x = mobileViewport.matches ? 0.75 : 1.72;
-    if (reducedMotion.matches) renderStatic();
+  const measureStages = () => {
+    stageElements.forEach((element, index) => {
+      if (!element) {
+        stageAnchors[index] = index === 0 ? 0 : stageAnchors[index - 1] + window.innerHeight;
+        return;
+      }
+      const lead = index === 0 ? 0 : Math.min(element.offsetHeight * 0.22, window.innerHeight * 0.58);
+      stageAnchors[index] = element.offsetTop + lead;
+    });
   };
 
-  const readScroll = () => {
-    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    targetScroll = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+  const setStageReadout = (index) => {
+    if (index === currentStage) return;
+    currentStage = index;
+    document.documentElement.dataset.sceneStage = STAGES[index].key;
+    if (readout) readout.textContent = STAGES[index].readout;
+    if (indexReadout) indexReadout.textContent = String(index).padStart(2, "0");
+  };
+
+  const updatePackets = (elapsed, strength) => {
+    for (let index = 0; index < signal.packetCount; index += 1) {
+      const lane = index / signal.packetCount;
+      const travel = reducedMotion.matches
+        ? lane
+        : (lane * 1.26 + elapsed * 0.085) % 1;
+      signal.path.getPointAt(travel, signal.point);
+      signal.path.getTangentAt(travel, signal.tangent);
+      signal.dummy.position.copy(signal.point);
+      signal.dummy.lookAt(signal.point.clone().add(signal.tangent));
+      const envelope = Math.sin(Math.PI * clamp(travel)) * strength;
+      const size = 0.42 + envelope * (0.42 + (index % 5) * 0.055);
+      signal.dummy.scale.set(size, size, 0.65 + strength * 0.72);
+      signal.dummy.updateMatrix();
+      signal.packets.setMatrixAt(index, signal.dummy.matrix);
+    }
+    signal.packets.instanceMatrix.needsUpdate = true;
+
+    const pulseTravel = reducedMotion.matches ? 0.66 : (elapsed * 0.14) % 1;
+    signal.path.getPointAt(pulseTravel, signal.pulse.position);
+    signal.pulse.material.opacity = 0.28 + strength * 0.62;
+    signal.pulse.scale.setScalar(0.72 + strength * 0.55);
+  };
+
+  const updateWaves = (elapsed, strength) => {
+    signal.cardWaves.forEach((wave, index) => {
+      const phase = reducedMotion.matches ? (index + 1) / 5 : (elapsed * 0.42 + index / 4) % 1;
+      const scale = 0.55 + phase * 2.2;
+      wave.scale.setScalar(scale);
+      wave.material.opacity = (1 - phase) * strength * 0.42;
+    });
+    signal.readerWaves.forEach((wave, index) => {
+      const phase = reducedMotion.matches ? (index + 0.5) / 5 : (elapsed * 0.36 + index / 4) % 1;
+      const scale = 0.45 + phase * 2.05;
+      wave.scale.setScalar(scale);
+      wave.material.opacity = (1 - phase) * strength * 0.5;
+    });
+  };
+
+  const updateHover = (activeIndex) => {
+    let hoveredLayer = "";
+    if (finePointer.matches && activeIndex === 2 && !reducedMotion.matches) {
+      raycaster.setFromCamera(currentPointer, camera);
+      const intersections = raycaster.intersectObjects(phoneParts.interactive, false);
+      hoveredLayer = intersections[0]?.object?.userData?.layer || "";
+      if (!hoveredLayer && intersections[0]?.object === phoneParts.interactive[1]) {
+        hoveredLayer = "backend";
+      }
+    }
+    const appTarget = hoveredLayer === "app" ? 2.4 : 0.68;
+    const boardTarget = hoveredLayer === "backend" ? 2.2 : 0.7;
+    phoneParts.appPlateMaterial.emissiveIntensity += (
+      appTarget - phoneParts.appPlateMaterial.emissiveIntensity
+    ) * 0.08;
+    phoneParts.boardMaterial.emissiveIntensity += (
+      boardTarget - phoneParts.boardMaterial.emissiveIntensity
+    ) * 0.08;
+    document.documentElement.classList.toggle("scene-layer-hover", Boolean(hoveredLayer));
   };
 
   const updateComposition = (elapsed, animate) => {
-    const heroDistance = Math.max(1, window.innerHeight * 1.15);
-    const spreadProgress = reducedMotion.matches
-      ? 1
-      : Math.min(1, Math.max(0, (window.scrollY - window.innerHeight * 0.08) / heroDistance));
-    const easedSpread = 1 - Math.pow(1 - spreadProgress, 3);
-    const spread = 0.52 + easedSpread * 0.48;
-    const lowerPageFade = THREE.MathUtils.smoothstep(currentScroll, 0.28, 0.56);
+    const marker = currentScroll + window.innerHeight * 0.42;
+    const sample = stageSample(stageAnchors, marker);
+    const from = STAGES[sample.from];
+    const to = STAGES[sample.to];
+    const amount = sample.mix;
+    const activeIndex = amount < 0.5 ? sample.from : sample.to;
+    setStageReadout(activeIndex);
 
-    backend.position.x = -1.85 * spread;
-    app.position.x = 1.85 * spread;
-    bridge.scale.x = spread;
-    bridge.material.opacity = 0.18 + easedSpread * 0.42;
-    pulse.position.x = THREE.MathUtils.lerp(-1.82 * spread, 1.82 * spread, animate ? (elapsed * 0.16) % 1 : 0.68);
+    basePosition.set(
+      mobileViewport.matches ? 0.5 : 2.05,
+      mobileViewport.matches ? 1.25 : 0,
+      0
+    );
+    rig.position.copy(basePosition);
 
-    backend.rotation.x = animate ? elapsed * 0.12 : 0.32;
-    backend.rotation.y = animate ? elapsed * 0.16 : 0.46;
-    app.rotation.x = animate ? -elapsed * 0.1 : -0.22;
-    app.rotation.y = animate ? elapsed * 0.13 : 0.38;
-    orbitGroup.rotation.z = animate ? elapsed * 0.025 + currentScroll * 0.45 : 0.2;
-    orbitGroup.rotation.y = currentPointerX * 0.12 + currentScroll * 0.28;
-    particles.rotation.y = animate ? -elapsed * 0.012 : 0.15;
-    root.rotation.z = -0.055 + currentScroll * 0.16;
-    root.position.y = currentPointerY * 0.16 + (currentScroll - 0.28) * 0.55;
-    canvas.style.opacity = (1 - lowerPageFade * 0.86).toFixed(3);
+    interpolateArray(from.camera, to.camera, amount, cameraLocal);
+    interpolateArray(from.look, to.look, amount, lookLocal);
+    interpolateArray(from.rotation, to.rotation, amount, targetRotation);
+
+    if (mobileViewport.matches) {
+      cameraLocal.z += 3.2;
+      cameraLocal.y += 0.2;
+    }
+    camera.position.copy(basePosition).add(cameraLocal);
+    camera.position.x += currentPointer.x * (mobileViewport.matches ? 0 : 0.28);
+    camera.position.y += currentPointer.y * (mobileViewport.matches ? 0 : 0.18);
+    cameraTarget.copy(basePosition).add(lookLocal);
+    camera.lookAt(cameraTarget);
+
+    rig.rotation.set(
+      targetRotation.x + (animate ? Math.sin(elapsed * 0.22) * 0.012 : 0),
+      targetRotation.y + currentPointer.x * 0.045,
+      targetRotation.z - currentPointer.y * 0.018
+    );
+
+    const stageScale = THREE.MathUtils.lerp(from.scale, to.scale, amount);
+    rig.scale.setScalar(stageScale * (mobileViewport.matches ? 0.86 : 1));
+
+    const explosion = THREE.MathUtils.lerp(from.explosion, to.explosion, amount);
+    const approach = THREE.MathUtils.lerp(from.approach, to.approach, amount);
+    const signalStrength = THREE.MathUtils.lerp(from.signal, to.signal, amount);
+    const veil = THREE.MathUtils.lerp(from.veil, to.veil, amount);
+    document.documentElement.style.setProperty("--scene-veil", veil.toFixed(3));
+
+    phoneParts.appLayer.position.set(0.42 * explosion, 0.12 * explosion, 2.25 * explosion);
+    phoneParts.coilLayer.position.set(0.06 * explosion, 0, 0.88 * explosion);
+    phoneParts.backendLayer.position.set(-0.38 * explosion, -0.1 * explosion, -1.6 * explosion);
+    phoneParts.shell.position.set(-0.1 * explosion, 0, -0.1 * explosion);
+
+    card.position.x = THREE.MathUtils.lerp(-3.45, -2.15, approach);
+    card.position.y = THREE.MathUtils.lerp(0.72, 0.38, approach);
+    card.position.z = THREE.MathUtils.lerp(0.58, 1.04, approach);
+    card.rotation.y = 0.55 - approach * 0.34;
+    card.rotation.z = 0.18 - approach * 0.1;
+
+    readerParts.reader.rotation.z = -0.16 + Math.sin(elapsed * 0.26) * (animate ? 0.025 : 0);
+    phoneParts.phone.rotation.z = Math.sin(elapsed * 0.18) * (animate ? 0.012 : 0);
+    phoneParts.coilLayer.rotation.z = animate ? Math.sin(elapsed * 0.36) * 0.018 : 0;
+
+    signal.guideMaterial.opacity = 0.05 + signalStrength * 0.32;
+    signal.packets.material.opacity = 0.24 + signalStrength * 0.72;
+    signal.waveMaterial.uniforms.uTime.value = elapsed;
+    signal.waveMaterial.uniforms.uStrength.value = signalStrength;
+    readerParts.halo.material.opacity = 0.16 + signalStrength * 0.3;
+    readerParts.readerRings.forEach((ring, index) => {
+      ring.material.opacity = (0.42 - index * 0.07) * signalStrength;
+      ring.rotation.z = animate ? elapsed * (0.07 + index * 0.022) * (index % 2 ? -1 : 1) : index * 0.2;
+    });
+
+    chamberParts.chamber.rotation.y = currentPointer.x * 0.012 + currentScroll * 0.000018;
+    chamberParts.particles.rotation.y = animate ? -elapsed * 0.008 : 0.1;
+    chamberParts.particles.position.y = animate ? Math.sin(elapsed * 0.11) * 0.08 : 0;
+    chamberParts.chamberRings.forEach((ring, index) => {
+      ring.rotation.z += animate ? (index % 2 ? -1 : 1) * 0.0003 : 0;
+      ring.material.opacity = 0.34 + signalStrength * 0.25;
+    });
+
+    updatePackets(elapsed, signalStrength);
+    updateWaves(elapsed, signalStrength);
+    updateHover(activeIndex);
   };
 
   function renderStatic() {
     currentScroll = targetScroll;
-    currentPointerX = 0;
-    currentPointerY = 0;
-    updateComposition(0, false);
+    currentPointer.set(0, 0);
+    updateComposition(1.7, false);
     renderer.render(scene, camera);
   }
+
+  const resize = () => {
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    const pixelRatioLimit = mobileViewport.matches ? 1.15 : 1.55;
+    measureStages();
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, pixelRatioLimit));
+    renderer.setSize(width, height, false);
+    camera.aspect = width / Math.max(1, height);
+    camera.fov = mobileViewport.matches ? 43 : 38;
+    camera.updateProjectionMatrix();
+    scene.fog.density = mobileViewport.matches ? 0.047 : 0.034;
+    if (reducedMotion.matches) renderStatic();
+  };
 
   const render = (time) => {
     if (!running) return;
     const elapsed = time * 0.001;
-    currentScroll += (targetScroll - currentScroll) * 0.065;
-    currentPointerX += (pointerX - currentPointerX) * 0.055;
-    currentPointerY += (pointerY - currentPointerY) * 0.055;
+    currentScroll += (targetScroll - currentScroll) * 0.075;
+    currentPointer.x += (pointer.x - currentPointer.x) * 0.055;
+    currentPointer.y += (pointer.y - currentPointer.y) * 0.055;
     updateComposition(elapsed, true);
     renderer.render(scene, camera);
     animationFrame = requestAnimationFrame(render);
@@ -210,20 +315,26 @@ export function initScene() {
   };
 
   window.addEventListener("pointermove", (event) => {
-    pointerX = (event.clientX / window.innerWidth - 0.5) * 2;
-    pointerY = -(event.clientY / window.innerHeight - 0.5) * 2;
+    pointer.set(
+      (event.clientX / window.innerWidth) * 2 - 1,
+      -(event.clientY / window.innerHeight) * 2 + 1
+    );
   }, { passive: true });
+  window.addEventListener("pointerleave", () => pointer.set(2, 2), { passive: true });
   window.addEventListener("scroll", () => {
-    readScroll();
+    targetScroll = window.scrollY;
     if (reducedMotion.matches) renderStatic();
   }, { passive: true });
   window.addEventListener("resize", resize, { passive: true });
+  document.addEventListener("site:languagechange", () => {
+    requestAnimationFrame(measureStages);
+  });
   document.addEventListener("visibilitychange", () => document.hidden ? stop() : start());
 
   const syncMotionPreference = () => {
     if (reducedMotion.matches) {
       stop();
-      readScroll();
+      targetScroll = window.scrollY;
       renderStatic();
     } else {
       start();
@@ -235,7 +346,8 @@ export function initScene() {
     reducedMotion.addListener?.(syncMotionPreference);
   }
 
-  readScroll();
+  targetScroll = initialScroll;
+  currentScroll = targetScroll;
   resize();
   renderStatic();
   document.documentElement.classList.add("webgl-ready");
